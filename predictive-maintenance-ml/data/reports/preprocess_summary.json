@@ -1,0 +1,10 @@
+{
+  "domain_warnings": {},
+  "imputations": {
+    "telemetry.volt.imputed": 0,
+    "telemetry.rotate.imputed": 0,
+    "telemetry.pressure.imputed": 0,
+    "telemetry.vibration.imputed": 0,
+    "machines.age.imputed": 0
+  }
+}

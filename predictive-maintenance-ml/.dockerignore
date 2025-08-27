@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+
+# Venvs
+.venv/
+env/
+venv/
+
+# Data & model runs
+mlruns/
+data/online/*.parquet
+data/reports/*
+models/run_*/
+
+# Node / misc
+node_modules/
+.git/
+.gitignore

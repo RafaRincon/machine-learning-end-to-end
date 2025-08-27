@@ -1,0 +1,27 @@
+{
+  "telemetry": {
+    "key": "machineid,datetime",
+    "n_rows": 876100,
+    "n_dup_rows_in_keys": 0
+  },
+  "errors": {
+    "key": "machineid,datetime,errorid",
+    "n_rows": 3919,
+    "n_dup_rows_in_keys": 0
+  },
+  "failures": {
+    "key": "machineid,datetime,failure",
+    "n_rows": 761,
+    "n_dup_rows_in_keys": 0
+  },
+  "maint": {
+    "key": "machineid,datetime,comp",
+    "n_rows": 3286,
+    "n_dup_rows_in_keys": 0
+  },
+  "machines": {
+    "key": "machineid",
+    "n_rows": 100,
+    "n_dup_rows_in_keys": 0
+  }
+}

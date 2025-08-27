@@ -1,0 +1,132 @@
+version: "3.9"
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile.api
+    container_name: pdm-api
+    environment:
+      - THRESHOLD=0.95
+      - MODEL_VERSION=latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models:ro
+      - ./data:/app/data
+    depends_on:
+      - mlflow
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.12.1
+    container_name: pdm-mlflow
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - airflow_logs:/opt/airflow/logs
+      - ./:/opt/project
+      - ./mlflow:/mlflow
+      - ./mlruns:/mlruns  
+    command: >
+      mlflow server
+      --backend-store-uri sqlite:///mlflow/mlflow.db
+      --artifacts-destination /mlruns
+      --serve-artifacts
+      --default-artifact-root /mlruns
+      --host 0.0.0.0
+      --port 5000
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:5000/api/2.0/mlflow/experiments/list"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: pdm-prometheus
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - ./infra/airflow/postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow -d airflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  airflow:
+    build:
+      context: ./airflow
+    container_name: airflow
+    command: >
+      bash -lc "
+        airflow db migrate &&
+        airflow users create
+          --username admin --password admin
+          --firstname Admin --lastname User
+          --role Admin --email admin@example.com || true &&
+        for i in {1..20}; do airflow dags list && break || sleep 3; done &&
+        airflow dags unpause -y pdm_batch_training || true &&
+        airflow dags unpause -y pdm_online_simulator || true &&
+        export PYTHONPATH=/opt/project:\$PYTHONPATH &&
+        airflow webserver --port 8080 & 
+        airflow scheduler
+      "
+    mem_limit: 6g   
+    memswap_limit: 8g 
+    environment:
+      AIRFLOW__CORE__PARALLELISM: "2"
+      AIRFLOW__CORE__DAG_CONCURRENCY: "2"
+      AIRFLOW__SCHEDULER__PARSING_PROCESSES: "1"
+      AIRFLOW__WEBSERVER__WORKERS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"
+      PYTHONPATH: /opt/project
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+      AIRFLOW__CORE__FERNET_KEY: Zbsr_kT5eo9rxkKfFxcJ-nlz2JpqD0CJ27wRxpKZiYw=
+      AIRFLOW__WEBSERVER__SECRET_KEY: supersecretkeyexample123
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "False"
+      AIRFLOW__WEBSERVER__HIDE_PAUSED_DAGS_BY_DEFAULT: "False"
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    ports:
+      - "8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_started
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - airflow_logs:/opt/airflow/logs
+      - ./:/opt/project
+
+volumes:
+  airflow_logs:

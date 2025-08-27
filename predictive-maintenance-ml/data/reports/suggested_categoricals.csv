@@ -1,0 +1,5 @@
+table,column,n_unique
+errors,errorid,5
+failures,failure,4
+maint,comp,4
+machines,model,4

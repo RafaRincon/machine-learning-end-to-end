@@ -1,0 +1,15 @@
+artifact_uri: file:///C:/Users/Rafa%20Rincon/Documents/Python%20Scripts/Waltmar-test/machine-learning-end-to-end/predictive-maintenance-ml/mlruns/0/567396c903c94d2390baa01e8ae086f0/artifacts
+end_time: 1755576140932
+entry_point_name: ''
+experiment_id: '0'
+lifecycle_stage: active
+run_id: 567396c903c94d2390baa01e8ae086f0
+run_name: train_logreg
+run_uuid: 567396c903c94d2390baa01e8ae086f0
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1755575977418
+status: 3
+tags: []
+user_id: Rafa Rincon

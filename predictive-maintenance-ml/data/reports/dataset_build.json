@@ -1,0 +1,19 @@
+{
+  "rows_total": 646839,
+  "rows_pos": 11652,
+  "pos_rate": 0.018013756127877263,
+  "telemetry_windows": [
+    3,
+    6,
+    24
+  ],
+  "error_windows": [
+    6,
+    24
+  ],
+  "maint_windows": [
+    24,
+    168,
+    720
+  ]
+}
